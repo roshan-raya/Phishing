@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Campaign - Phishing Campaign Manager{% endblock %}
+
+{% block page_title %}Create New Campaign{% endblock %}
+{% block page_description %}Set up a new phishing awareness campaign for your organization.{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-8">
+        <div class="card">
+            <div class="card-header">
+                <h3>Campaign Details</h3>
+            </div>
+            <div class="card-body">
+                <form method="post" id="campaignForm">
+                    {% csrf_token %}
+                    
+                    <div class="form-group">
+                        <label for="name" class="form-label">Campaign Name *</label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="name" 
+                               name="name" 
+                               placeholder="e.g., Q4 2024 Security Awareness Campaign"
+                               required>
+                        <small class="text-muted">Choose a descriptive name for your campaign</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" 
+                                  id="description" 
+                                  name="description" 
+                                  rows="4"
+                                  placeholder="Describe the purpose and scope of this campaign..."></textarea>
+                        <small class="text-muted">Optional: Provide details about the campaign objectives</small>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="form-group">
+                                <label for="start_date" class="form-label">Start Date</label>
+                                <input type="datetime-local" 
+                                       class="form-control" 
+                                       id="start_date" 
+                                       name="start_date">
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="form-group">
+                                <label for="end_date" class="form-label">End Date</label>
+                                <input type="datetime-local" 
+                                       class="form-control" 
+                                       id="end_date" 
+                                       name="end_date">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Campaign Type</label>
+                        <div class="row">
+                            <div class="col-4">
+                                <div class="card bg-accent-1 campaign-type-card" data-type="phishing">
+                                    <div class="card-body text-center">
+                                        <h5>📧 Phishing</h5>
+                                        <p class="text-primary">Email-based simulation</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="card bg-accent-2 campaign-type-card" data-type="smishing">
+                                    <div class="card-body text-center">
+                                        <h5>📱 Smishing</h5>
+                                        <p class="text-primary">SMS-based simulation</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="card bg-light-primary campaign-type-card" data-type="vishing">
+                                    <div class="card-body text-center">
+                                        <h5>📞 Vishing</h5>
+                                        <p class="text-secondary">Voice call simulation</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <input type="hidden" id="campaign_type" name="campaign_type" value="phishing">
+                    </div>
+
+                    <div class="alert alert-info">
+                        <strong>ℹ️ Information:</strong> After creating the campaign, you'll be able to add email templates, target lists, and configure delivery settings.
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'campaigns:index' %}" class="btn btn-outline">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Create Campaign</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Panel -->
+    <div class="col-4">
+        <div class="card">
+            <div class="card-header">
+                <h4>Campaign Setup Guide</h4>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6 class="text-primary">1. Choose Campaign Type</h6>
+                    <p class="text-muted small">Select the type of simulation that best fits your security awareness goals.</p>
+                </div>
+                
+                <div class="mb-3">
+                    <h6 class="text-primary">2. Set Timeline</h6>
+                    <p class="text-muted small">Define when your campaign should start and end for better tracking.</p>
+                </div>
+                
+                <div class="mb-3">
+                    <h6 class="text-primary">3. Add Content</h6>
+                    <p class="text-muted small">Create realistic email templates and target lists after campaign creation.</p>
+                </div>
+                
+                <div class="alert alert-warning">
+                    <strong>⚠️ Remember:</strong> Always ensure your campaigns comply with your organization's policies and local regulations.
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h4>Best Practices</h4>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <span class="text-success">✓</span>
+                        <small class="text-muted">Start with low-risk scenarios</small>
+                    </li>
+                    <li class="mb-2">
+                        <span class="text-success">✓</span>
+                        <small class="text-muted">Provide educational content</small>
+                    </li>
+                    <li class="mb-2">
+                        <span class="text-success">✓</span>
+                        <small class="text-muted">Track and measure results</small>
+                    </li>
+                    <li class="mb-2">
+                        <span class="text-success">✓</span>
+                        <small class="text-muted">Follow up with training</small>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Campaign type selection
+    document.querySelectorAll('.campaign-type-card').forEach(card => {
+        card.addEventListener('click', function() {
+            // Remove active class from all cards
+            document.querySelectorAll('.campaign-type-card').forEach(c => {
+                c.classList.remove('selected');
+            });
+            
+            // Add active class to clicked card
+            this.classList.add('selected');
+            
+            // Update hidden input
+            document.getElementById('campaign_type').value = this.dataset.type;
+        });
+    });
+
+    // Form validation
+    document.getElementById('campaignForm').addEventListener('submit', function(e) {
+        if (!validateForm('campaignForm')) {
+            e.preventDefault();
+        }
+    });
+
+    // Set default campaign type
+    document.querySelector('.campaign-type-card[data-type="phishing"]').classList.add('selected');
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .campaign-type-card {
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+    
+    .campaign-type-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-medium);
+    }
+    
+    .campaign-type-card.selected {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(71, 126, 156, 0.1);
+    }
+    
+    .list-unstyled li {
+        display: flex;
+        align-items: center;
+    }
+    
+    .list-unstyled li span {
+        margin-right: 0.5rem;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}

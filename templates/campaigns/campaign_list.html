@@ -1,0 +1,253 @@
+{% extends 'base.html' %}
+
+{% block title %}Campaigns - Phishing Campaign Manager{% endblock %}
+
+{% block page_title %}All Campaigns{% endblock %}
+{% block page_description %}Manage and monitor all your phishing awareness campaigns.{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- Filters and Actions -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-6">
+                        <div class="d-flex">
+                            <select class="form-control me-2" style="width: auto;">
+                                <option>All Status</option>
+                                <option>Active</option>
+                                <option>Draft</option>
+                                <option>Paused</option>
+                                <option>Completed</option>
+                            </select>
+                            <input type="text" class="form-control" placeholder="Search campaigns..." style="width: 200px;">
+                        </div>
+                    </div>
+                    <div class="col-6 text-right">
+                        <a href="{% url 'campaigns:create_campaign' %}" class="btn btn-primary">
+                            <span>+</span> New Campaign
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Campaigns Grid -->
+        {% if campaigns %}
+            <div class="row">
+                {% for campaign in campaigns %}
+                <div class="col-4 mb-4">
+                    <div class="card campaign-card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">{{ campaign.name }}</h5>
+                            <span class="badge 
+                                {% if campaign.status == 'active' %}bg-success
+                                {% elif campaign.status == 'draft' %}bg-warning
+                                {% elif campaign.status == 'paused' %}bg-error
+                                {% else %}bg-secondary{% endif %}">
+                                {{ campaign.get_status_display }}
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            {% if campaign.description %}
+                                <p class="text-muted">{{ campaign.description|truncatechars:100 }}</p>
+                            {% else %}
+                                <p class="text-muted">No description provided</p>
+                            {% endif %}
+                            
+                            <div class="campaign-stats">
+                                <div class="row text-center">
+                                    <div class="col-4">
+                                        <div class="stat-item">
+                                            <h6 class="text-primary">{{ campaign.templates.count }}</h6>
+                                            <small class="text-muted">Templates</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="stat-item">
+                                            <h6 class="text-primary">{{ campaign.targets.count }}</h6>
+                                            <small class="text-muted">Targets</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="stat-item">
+                                            <h6 class="text-primary">0</h6>
+                                            <small class="text-muted">Sent</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-meta mt-3">
+                                <small class="text-muted">
+                                    Created: {{ campaign.created_at|date:"M d, Y" }}<br>
+                                    {% if campaign.created_by %}
+                                        By: {{ campaign.created_by.username }}
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <div class="d-flex justify-content-between">
+                                <a href="{% url 'campaigns:campaign_detail' campaign.id %}" class="btn btn-primary btn-sm">
+                                    View Details
+                                </a>
+                                <div class="btn-group">
+                                    <button class="btn btn-outline btn-sm" onclick="editCampaign({{ campaign.id }})">
+                                        Edit
+                                    </button>
+                                    <button class="btn btn-outline btn-sm" onclick="duplicateCampaign({{ campaign.id }})">
+                                        Duplicate
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <!-- Empty State -->
+            <div class="text-center py-5">
+                <div class="card bg-light-primary">
+                    <div class="card-body">
+                        <h3 class="text-secondary">No Campaigns Yet</h3>
+                        <p class="text-muted">Get started by creating your first phishing awareness campaign.</p>
+                        <a href="{% url 'campaigns:create_campaign' %}" class="btn btn-primary btn-lg">
+                            Create Your First Campaign
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Campaign Actions Modal -->
+<div id="campaignModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle">Campaign Actions</h3>
+            <span class="close" onclick="closeModal('campaignModal')">&times;</span>
+        </div>
+        <div class="modal-body">
+            <div id="modalContent">
+                <!-- Dynamic content will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .campaign-card {
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+    
+    .campaign-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-heavy);
+    }
+    
+    .stat-item {
+        padding: 0.5rem;
+    }
+    
+    .stat-item h6 {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: bold;
+    }
+    
+    .badge {
+        padding: 0.25rem 0.5rem;
+        border-radius: var(--border-radius-sm);
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+    
+    .bg-success { background-color: var(--success); color: var(--white); }
+    .bg-warning { background-color: var(--warning); color: var(--black); }
+    .bg-error { background-color: var(--error); color: var(--white); }
+    .bg-secondary { background-color: var(--secondary); color: var(--white); }
+    
+    .close {
+        color: var(--text-primary);
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    
+    .close:hover {
+        color: var(--error);
+    }
+    
+    .btn-group .btn {
+        margin: 0;
+    }
+    
+    .btn-group .btn:not(:last-child) {
+        margin-right: 0.25rem;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function editCampaign(campaignId) {
+        // Placeholder for edit functionality
+        alert('Edit campaign ' + campaignId + ' - Feature coming soon!');
+    }
+    
+    function duplicateCampaign(campaignId) {
+        // Placeholder for duplicate functionality
+        alert('Duplicate campaign ' + campaignId + ' - Feature coming soon!');
+    }
+    
+    function openModal(modalId) {
+        document.getElementById(modalId).style.display = 'block';
+    }
+    
+    function closeModal(modalId) {
+        document.getElementById(modalId).style.display = 'none';
+    }
+    
+    // Search functionality
+    document.querySelector('input[placeholder="Search campaigns..."]').addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        const campaignCards = document.querySelectorAll('.campaign-card');
+        
+        campaignCards.forEach(card => {
+            const campaignName = card.querySelector('h5').textContent.toLowerCase();
+            const campaignDesc = card.querySelector('.text-muted').textContent.toLowerCase();
+            
+            if (campaignName.includes(searchTerm) || campaignDesc.includes(searchTerm)) {
+                card.closest('.col-4').style.display = 'block';
+            } else {
+                card.closest('.col-4').style.display = 'none';
+            }
+        });
+    });
+    
+    // Status filter
+    document.querySelector('select').addEventListener('change', function(e) {
+        const selectedStatus = e.target.value.toLowerCase();
+        const campaignCards = document.querySelectorAll('.campaign-card');
+        
+        campaignCards.forEach(card => {
+            const badge = card.querySelector('.badge');
+            const status = badge.textContent.toLowerCase();
+            
+            if (selectedStatus === 'all status' || status === selectedStatus) {
+                card.closest('.col-4').style.display = 'block';
+            } else {
+                card.closest('.col-4').style.display = 'none';
+            }
+        });
+    });
+</script>
+{% endblock %}

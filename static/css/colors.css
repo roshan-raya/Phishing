@@ -1,0 +1,130 @@
+/* Color Schema Variables */
+:root {
+  /* Primary Color Palette */
+  --dark-primary: #3f708a;      /* For navbar, headers, and dark backgrounds */
+  --primary: #477e9c;           /* For primary buttons and highlighted text */
+  --secondary: #4f8cad;         /* For cards, secondary sections, or hover effects */
+  --accent-1: #6098b6;          /* For icons, subtle highlights */
+  --accent-2: #71a3be;          /* For info messages, tooltips, and accent backgrounds */
+  --light-primary: #83afc6;     /* For input fields, modals, or secondary cards */
+  --background-base: #94bace;   /* For general page background or contrast areas */
+  
+  /* Text Colors */
+  --text-primary: #ffffff;      /* Primary text on dark backgrounds */
+  --text-secondary: #1a1a1a;    /* Secondary text on light backgrounds */
+  --text-muted: #4b4b4b;        /* Muted text */
+  
+  /* UI Contrast Colors */
+  --success: #4CAF50;           /* Success messages */
+  --warning: #FFC107;           /* Warning messages */
+  --error: #F44336;             /* Error messages */
+  
+  /* Additional utility colors */
+  --white: #ffffff;
+  --black: #000000;
+  --gray-light: #f8f9fa;
+  --gray-medium: #6c757d;
+  --gray-dark: #343a40;
+  
+  /* Shadows and effects */
+  --shadow-light: 0 2px 4px rgba(63, 112, 138, 0.1);
+  --shadow-medium: 0 4px 8px rgba(63, 112, 138, 0.15);
+  --shadow-heavy: 0 8px 16px rgba(63, 112, 138, 0.2);
+  
+  /* Border radius */
+  --border-radius-sm: 4px;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+  --border-radius-xl: 16px;
+  
+  /* Spacing */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+  --spacing-xxl: 3rem;
+}
+
+/* Base styles using the color schema */
+body {
+  background-color: var(--background-base);
+  color: var(--text-secondary);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  line-height: 1.6;
+  margin: 0;
+  padding: 0;
+}
+
+/* Dark backgrounds */
+.bg-dark-primary {
+  background-color: var(--dark-primary);
+  color: var(--text-primary);
+}
+
+.bg-primary {
+  background-color: var(--primary);
+  color: var(--text-primary);
+}
+
+.bg-secondary {
+  background-color: var(--secondary);
+  color: var(--text-primary);
+}
+
+/* Light backgrounds */
+.bg-light-primary {
+  background-color: var(--light-primary);
+  color: var(--text-secondary);
+}
+
+.bg-accent-1 {
+  background-color: var(--accent-1);
+  color: var(--text-primary);
+}
+
+.bg-accent-2 {
+  background-color: var(--accent-2);
+  color: var(--text-primary);
+}
+
+/* Text colors */
+.text-primary {
+  color: var(--text-primary);
+}
+
+.text-secondary {
+  color: var(--text-secondary);
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+
+/* Status colors */
+.text-success {
+  color: var(--success);
+}
+
+.text-warning {
+  color: var(--warning);
+}
+
+.text-error {
+  color: var(--error);
+}
+
+.bg-success {
+  background-color: var(--success);
+  color: var(--white);
+}
+
+.bg-warning {
+  background-color: var(--warning);
+  color: var(--black);
+}
+
+.bg-error {
+  background-color: var(--error);
+  color: var(--white);
+}

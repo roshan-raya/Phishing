@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Phishing Campaign Manager{% endblock %}
+
+{% block page_title %}Dashboard{% endblock %}
+{% block page_description %}Overview of your phishing awareness campaigns and recent activity.{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Statistics Cards -->
+    <div class="col-3">
+        <div class="card bg-primary">
+            <div class="card-body text-center">
+                <h3 class="text-primary">{{ total_campaigns }}</h3>
+                <p class="text-primary">Total Campaigns</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-3">
+        <div class="card bg-secondary">
+            <div class="card-body text-center">
+                <h3 class="text-primary">{{ active_campaigns }}</h3>
+                <p class="text-primary">Active Campaigns</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-3">
+        <div class="card bg-accent-1">
+            <div class="card-body text-center">
+                <h3 class="text-primary">0</h3>
+                <p class="text-primary">Targets Reached</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-3">
+        <div class="card bg-accent-2">
+            <div class="card-body text-center">
+                <h3 class="text-primary">0%</h3>
+                <p class="text-primary">Success Rate</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <!-- Recent Campaigns -->
+    <div class="col-8">
+        <div class="card">
+            <div class="card-header">
+                <h3>Recent Campaigns</h3>
+            </div>
+            <div class="card-body">
+                {% if campaigns %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for campaign in campaigns %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ campaign.name }}</strong>
+                                        {% if campaign.description %}
+                                            <br><small class="text-muted">{{ campaign.description|truncatechars:50 }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if campaign.status == 'active' %}bg-success
+                                            {% elif campaign.status == 'draft' %}bg-warning
+                                            {% elif campaign.status == 'paused' %}bg-error
+                                            {% else %}bg-secondary{% endif %}">
+                                            {{ campaign.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ campaign.created_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'campaigns:campaign_detail' campaign.id %}" class="btn btn-primary btn-sm">View</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center p-4">
+                        <p class="text-muted">No campaigns created yet.</p>
+                        <a href="{% url 'campaigns:create_campaign' %}" class="btn btn-primary">Create Your First Campaign</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="col-4">
+        <div class="card">
+            <div class="card-header">
+                <h3>Quick Actions</h3>
+            </div>
+            <div class="card-body">
+                <div class="d-flex flex-column">
+                    <a href="{% url 'campaigns:create_campaign' %}" class="btn btn-primary mb-2">
+                        📧 Create New Campaign
+                    </a>
+                    <a href="{% url 'campaigns:campaign_list' %}" class="btn btn-secondary mb-2">
+                        📋 View All Campaigns
+                    </a>
+                    <a href="#" class="btn btn-outline mb-2">
+                        📊 Generate Report
+                    </a>
+                    <a href="#" class="btn btn-outline">
+                        ⚙️ Campaign Settings
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Legend -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h4>Campaign Status</h4>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <span class="badge bg-success me-2">Active</span>
+                    <small class="text-muted">Currently running</small>
+                </div>
+                <div class="d-flex align-items-center mb-2">
+                    <span class="badge bg-warning me-2">Draft</span>
+                    <small class="text-muted">Not yet started</small>
+                </div>
+                <div class="d-flex align-items-center mb-2">
+                    <span class="badge bg-error me-2">Paused</span>
+                    <small class="text-muted">Temporarily stopped</small>
+                </div>
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-secondary me-2">Completed</span>
+                    <small class="text-muted">Finished</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alert Examples -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="alert alert-info">
+            <strong>💡 Tip:</strong> Start with a simple phishing simulation to test your organization's awareness. Use realistic but harmless scenarios.
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .badge {
+        padding: 0.25rem 0.5rem;
+        border-radius: var(--border-radius-sm);
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+    
+    .bg-success { background-color: var(--success); color: var(--white); }
+    .bg-warning { background-color: var(--warning); color: var(--black); }
+    .bg-error { background-color: var(--error); color: var(--white); }
+    .bg-secondary { background-color: var(--secondary); color: var(--white); }
+</style>
+{% endblock %}

@@ -1,0 +1,397 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ campaign.name }} - Phishing Campaign Manager{% endblock %}
+
+{% block page_title %}{{ campaign.name }}{% endblock %}
+{% block page_description %}{{ campaign.description|default:"Campaign details and management" }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Campaign Overview -->
+    <div class="col-8">
+        <!-- Campaign Info Card -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3>Campaign Overview</h3>
+                <span class="badge 
+                    {% if campaign.status == 'active' %}bg-success
+                    {% elif campaign.status == 'draft' %}bg-warning
+                    {% elif campaign.status == 'paused' %}bg-error
+                    {% else %}bg-secondary{% endif %}">
+                    {{ campaign.get_status_display }}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <h6 class="text-primary">Description</h6>
+                        <p class="text-muted">
+                            {% if campaign.description %}
+                                {{ campaign.description }}
+                            {% else %}
+                                No description provided for this campaign.
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-6">
+                        <h6 class="text-primary">Timeline</h6>
+                        <p class="text-muted">
+                            <strong>Created:</strong> {{ campaign.created_at|date:"F d, Y" }}<br>
+                            {% if campaign.start_date %}
+                                <strong>Start:</strong> {{ campaign.start_date|date:"F d, Y" }}<br>
+                            {% endif %}
+                            {% if campaign.end_date %}
+                                <strong>End:</strong> {{ campaign.end_date|date:"F d, Y" }}
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-3">
+                <div class="card bg-primary">
+                    <div class="card-body text-center">
+                        <h3 class="text-primary">{{ templates.count }}</h3>
+                        <p class="text-primary">Email Templates</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-3">
+                <div class="card bg-secondary">
+                    <div class="card-body text-center">
+                        <h3 class="text-primary">{{ targets.count }}</h3>
+                        <p class="text-primary">Target Recipients</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-3">
+                <div class="card bg-accent-1">
+                    <div class="card-body text-center">
+                        <h3 class="text-primary">0</h3>
+                        <p class="text-primary">Emails Sent</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-3">
+                <div class="card bg-accent-2">
+                    <div class="card-body text-center">
+                        <h3 class="text-primary">0%</h3>
+                        <p class="text-primary">Click Rate</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Email Templates Section -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4>Email Templates</h4>
+                <button class="btn btn-primary btn-sm" onclick="addTemplate()">
+                    + Add Template
+                </button>
+            </div>
+            <div class="card-body">
+                {% if templates %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Subject</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for template in templates %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ template.name }}</strong>
+                                    </td>
+                                    <td>{{ template.subject }}</td>
+                                    <td>{{ template.created_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <button class="btn btn-outline btn-sm" onclick="previewTemplate({{ template.id }})">
+                                                Preview
+                                            </button>
+                                            <button class="btn btn-outline btn-sm" onclick="editTemplate({{ template.id }})">
+                                                Edit
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center p-4">
+                        <p class="text-muted">No email templates created yet.</p>
+                        <button class="btn btn-primary" onclick="addTemplate()">
+                            Create Your First Template
+                        </button>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Target Recipients Section -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4>Target Recipients</h4>
+                <button class="btn btn-primary btn-sm" onclick="addTargets()">
+                    + Add Targets
+                </button>
+            </div>
+            <div class="card-body">
+                {% if targets %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Email</th>
+                                    <th>Name</th>
+                                    <th>Department</th>
+                                    <th>Added</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for target in targets %}
+                                <tr>
+                                    <td>{{ target.email }}</td>
+                                    <td>
+                                        {% if target.first_name or target.last_name %}
+                                            {{ target.first_name }} {{ target.last_name }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if target.department %}
+                                            {{ target.department }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ target.created_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        <button class="btn btn-outline btn-sm" onclick="removeTarget({{ target.id }})">
+                                            Remove
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center p-4">
+                        <p class="text-muted">No target recipients added yet.</p>
+                        <button class="btn btn-primary" onclick="addTargets()">
+                            Add Target Recipients
+                        </button>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Campaign Actions Sidebar -->
+    <div class="col-4">
+        <div class="card">
+            <div class="card-header">
+                <h4>Campaign Actions</h4>
+            </div>
+            <div class="card-body">
+                <div class="d-flex flex-column">
+                    {% if campaign.status == 'draft' %}
+                        <button class="btn btn-success mb-2" onclick="launchCampaign()">
+                            🚀 Launch Campaign
+                        </button>
+                    {% elif campaign.status == 'active' %}
+                        <button class="btn btn-warning mb-2" onclick="pauseCampaign()">
+                            ⏸️ Pause Campaign
+                        </button>
+                    {% elif campaign.status == 'paused' %}
+                        <button class="btn btn-success mb-2" onclick="resumeCampaign()">
+                            ▶️ Resume Campaign
+                        </button>
+                    {% endif %}
+                    
+                    <button class="btn btn-secondary mb-2" onclick="editCampaign()">
+                        ✏️ Edit Campaign
+                    </button>
+                    
+                    <button class="btn btn-outline mb-2" onclick="duplicateCampaign()">
+                        📋 Duplicate Campaign
+                    </button>
+                    
+                    <button class="btn btn-outline mb-2" onclick="generateReport()">
+                        📊 Generate Report
+                    </button>
+                    
+                    <hr>
+                    
+                    <button class="btn btn-error" onclick="deleteCampaign()">
+                        🗑️ Delete Campaign
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Campaign Status Info -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h4>Status Information</h4>
+            </div>
+            <div class="card-body">
+                {% if campaign.status == 'draft' %}
+                    <div class="alert alert-info">
+                        <strong>Draft Status:</strong> This campaign is ready to be launched. Add templates and targets before starting.
+                    </div>
+                {% elif campaign.status == 'active' %}
+                    <div class="alert alert-success">
+                        <strong>Active Status:</strong> This campaign is currently running and sending emails to targets.
+                    </div>
+                {% elif campaign.status == 'paused' %}
+                    <div class="alert alert-warning">
+                        <strong>Paused Status:</strong> This campaign has been temporarily stopped. You can resume it at any time.
+                    </div>
+                {% elif campaign.status == 'completed' %}
+                    <div class="alert alert-secondary">
+                        <strong>Completed Status:</strong> This campaign has finished. View the results and generate reports.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h4>Quick Stats</h4>
+            </div>
+            <div class="card-body">
+                <div class="stat-item mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Open Rate:</span>
+                        <span class="text-primary">0%</span>
+                    </div>
+                </div>
+                <div class="stat-item mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Click Rate:</span>
+                        <span class="text-primary">0%</span>
+                    </div>
+                </div>
+                <div class="stat-item mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Report Rate:</span>
+                        <span class="text-primary">0%</span>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Success Rate:</span>
+                        <span class="text-success">0%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .badge {
+        padding: 0.25rem 0.5rem;
+        border-radius: var(--border-radius-sm);
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+    
+    .bg-success { background-color: var(--success); color: var(--white); }
+    .bg-warning { background-color: var(--warning); color: var(--black); }
+    .bg-error { background-color: var(--error); color: var(--white); }
+    .bg-secondary { background-color: var(--secondary); color: var(--white); }
+    
+    .stat-item {
+        padding: 0.5rem 0;
+    }
+    
+    .btn-group .btn {
+        margin: 0;
+    }
+    
+    .btn-group .btn:not(:last-child) {
+        margin-right: 0.25rem;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function addTemplate() {
+        alert('Add template functionality - Feature coming soon!');
+    }
+    
+    function previewTemplate(templateId) {
+        alert('Preview template ' + templateId + ' - Feature coming soon!');
+    }
+    
+    function editTemplate(templateId) {
+        alert('Edit template ' + templateId + ' - Feature coming soon!');
+    }
+    
+    function addTargets() {
+        alert('Add targets functionality - Feature coming soon!');
+    }
+    
+    function removeTarget(targetId) {
+        if (confirm('Are you sure you want to remove this target?')) {
+            alert('Remove target ' + targetId + ' - Feature coming soon!');
+        }
+    }
+    
+    function launchCampaign() {
+        if (confirm('Are you sure you want to launch this campaign?')) {
+            alert('Launch campaign - Feature coming soon!');
+        }
+    }
+    
+    function pauseCampaign() {
+        if (confirm('Are you sure you want to pause this campaign?')) {
+            alert('Pause campaign - Feature coming soon!');
+        }
+    }
+    
+    function resumeCampaign() {
+        if (confirm('Are you sure you want to resume this campaign?')) {
+            alert('Resume campaign - Feature coming soon!');
+        }
+    }
+    
+    function editCampaign() {
+        alert('Edit campaign - Feature coming soon!');
+    }
+    
+    function duplicateCampaign() {
+        alert('Duplicate campaign - Feature coming soon!');
+    }
+    
+    function generateReport() {
+        alert('Generate report - Feature coming soon!');
+    }
+    
+    function deleteCampaign() {
+        if (confirm('Are you sure you want to delete this campaign? This action cannot be undone.')) {
+            alert('Delete campaign - Feature coming soon!');
+        }
+    }
+</script>
+{% endblock %}
